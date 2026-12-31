@@ -61,18 +61,23 @@ export class Scene {
   };
 
   private setupGTLFLights() {
-    const lights = this.gtlf.scene.children.filter((child) =>
-      ['SpotLight', 'PointLight', 'DirectionalLight'].includes(child.type)) as THREE.Light[];
+    const lights = this.gtlf.scene.children.filter(
+      (child) =>
+        child instanceof THREE.SpotLight ||
+        child instanceof THREE.PointLight ||
+        child instanceof THREE.DirectionalLight
+    );
 
     lights.forEach((light) => {
       if (light.name === 'Sun') {
         light.visible = false;
       }
-      if (light.type === 'PointLight') {
+
+      if (light instanceof THREE.PointLight) {
         light.castShadow = true;
-        light.shadow!.mapSize.width = 1024;
-        light.shadow!.mapSize.height = 1024;
+        light.shadow.mapSize.set(1024, 1024);
       }
+
       light.intensity = candelaToWats(light.intensity) / BLENDER_LIGHT_COEFFICIENT;
     });
   };

@@ -1,5 +1,9 @@
 name: Build and Deploy
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 on:
   push:
     branches: [ master ]
@@ -24,6 +28,19 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Connect to WireGuard
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wireguard-tools
+          printf '%s\n' "${WG_CONFIG}" | sudo tee /etc/wireguard/wg0.conf > /dev/null
+          sudo chmod 600 /etc/wireguard/wg0.conf
+          sudo wg-quick up wg0
+          timeout 30 bash -c 'until nc -z -w 3 "$SSH_HOST" "$SSH_PORT"; do sleep 1; done'
+        env:
+          WG_CONFIG: ${{ secrets.WG_CONFIG }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
 
       - name: Setup SSH
         run: |
