@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite'
-import { join } from 'path'
+import { join } from 'node:path'
 
 export default defineConfig({
   base: '/',
   resolve: {
     alias: {
-      '@': join(__dirname, 'src'),
+      '@': join(import.meta.dirname, 'src'),
     }
   },
 })
